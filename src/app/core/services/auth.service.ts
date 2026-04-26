@@ -1,7 +1,8 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { BehaviorSubject, Observable, map, tap } from 'rxjs';
+import { BehaviorSubject, Observable, map, tap, of } from 'rxjs';
+
 
 export type UserRole = 'ADMIN' | 'CORPORATE' | 'INDIVIDUAL';
 
@@ -40,6 +41,23 @@ export class AuthService {
   }
 
   login(username: string, password: string): Observable<AuthenticatedUser> {
+    // Mock mode for testing without backend
+    if (username === 'admin' && password === 'admin123') {
+      const mockUser: AuthenticatedUser = {
+        id: 1,
+        firstName: 'Admin',
+        lastName: 'User',
+        email: 'admin@datapulse.com',
+        role: 'ADMIN',
+        token: 'mock-jwt-token-for-testing',
+      };
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem('datapulse_user', JSON.stringify(mockUser));
+      }
+      this.currentUserSubject.next(mockUser);
+      return of(mockUser);
+    }
+
     return this.http
       .post<JwtResponse>(`${this.apiUrl}/login`, { username, password })
       .pipe(
@@ -59,6 +77,7 @@ export class AuthService {
         })
       );
   }
+
 
   logout(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -98,4 +117,3 @@ export class AuthService {
     }
   }
 }
-

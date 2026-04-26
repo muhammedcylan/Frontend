@@ -16,13 +16,14 @@ import { OrdersComponent } from './features/orders/orders.component';
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: '',
     component: LayoutComponent,
     canActivate: [AuthGuard],
     children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: DashboardComponent },
+
       { path: 'product-analysis', component: ProductAnalysisComponent },
       { path: 'shipping', component: ShippingComponent },
       { path: 'chat', component: ChatComponent },
@@ -39,4 +40,3 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 export class AppRoutingModule { }
-
