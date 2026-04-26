@@ -127,7 +127,7 @@ export class ProductAnalysisComponent implements OnInit {
 
   analytics: AnalyticsData | null = null;
   private sub: Subscription | null = null;
-  private charts: Chart[] = [];
+  private charts: any[] = [];
 
   constructor(private analyticsService: AnalyticsService) {}
 

@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, map, tap } from 'rxjs';
 
 export type UserRole = 'ADMIN' | 'CORPORATE' | 'INDIVIDUAL';
@@ -31,7 +32,10 @@ export class AuthService {
   private readonly currentUserSubject = new BehaviorSubject<AuthenticatedUser | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
     this.loadUserFromStorage();
   }
 
@@ -48,14 +52,18 @@ export class AuthService {
           token: res.token,
         })),
         tap((user) => {
-          localStorage.setItem('datapulse_user', JSON.stringify(user));
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem('datapulse_user', JSON.stringify(user));
+          }
           this.currentUserSubject.next(user);
         })
       );
   }
 
   logout(): void {
-    localStorage.removeItem('datapulse_user');
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('datapulse_user');
+    }
     this.currentUserSubject.next(null);
   }
 
@@ -76,6 +84,9 @@ export class AuthService {
   }
 
   private loadUserFromStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     const stored = localStorage.getItem('datapulse_user');
     if (stored) {
       try {
